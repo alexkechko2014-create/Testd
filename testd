@@ -1,0 +1,95 @@
+-- Загрузка библиотеки интерфейса Orion Library
+local OrionLib = loadstring(game:HttpGet(('https://githubusercontent.com')))()
+
+-- Создание главного окна
+local Window = OrionLib:MakeWindow({
+    Name = "MMV Скрипт | Delta Executor", 
+    HidePremium = false, 
+    SaveConfig = true, 
+    ConfigFolder = "MMV_DeltaConfig"
+})
+
+-- Создание вкладки "Главная"
+local MainTab = Window:MakeTab({
+    Name = "Главное",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+-- Добавление текста-заголовка
+MainTab:AddLabel("Функции для Murder Mystery V")
+
+-- Функция: Чит на скорость (WalkSpeed)
+MainTab:AddSlider({
+    Name = "Скорость бега",
+    Min = 16,
+    Max = 150,
+    Default = 16,
+    Color = Color3.fromRGB(255,255,255),
+    Increment = 1,
+    ValueName = "Speed",
+    Callback = function(Value)
+        game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+    end    
+})
+
+-- Функция: Высота прыжка (JumpPower)
+MainTab:AddSlider({
+    Name = "Высота прыжка",
+    Min = 50,
+    Max = 300,
+    Default = 50,
+    Color = Color3.fromRGB(255,255,255),
+    Increment = 1,
+    ValueName = "Jump",
+    Callback = function(Value)
+        game.Players.LocalPlayer.Character.Humanoid.JumpPower = Value
+    end    
+})
+
+-- Переключатель: Бесконечный прыжок
+MainTab:AddToggle({
+    Name = "Бесконечный прыжок",
+    Default = false,
+    Callback = function(Value)
+        _G.InfiniteJump = Value
+        game:GetService("UserInputService").JumpRequest:Connect(function()
+            if _G.InfiniteJump then
+                game.Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid'):ChangeState("Jumping")
+            end
+        end)
+    end
+})
+
+-- Создание вкладки "Визуалы (ESP)"
+local VisualsTab = Window:MakeTab({
+    Name = "Визуалы",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+-- Кнопка: Подсветка игроков (ESP)
+VisualsTab:AddButton({
+    Name = "Включить ESP (Подсветку)",
+    Callback = function()
+        -- Простой скрипт подсветки игроков через Highlight
+        for _, player in pairs(game.Players:GetPlayers()) do
+            if player ~= game.Players.LocalPlayer and player.Character then
+                local highlight = Instance.new("Highlight")
+                highlight.Name = "ESP"
+                highlight.FillColor = Color3.fromRGB(255, 0, 0)
+                highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                highlight.Parent = player.Character
+            end
+        end
+        OrionLib:MakeNotification({
+            Name = "Успешно!",
+            Content = "ESP активирован для всех игроков",
+            Image = "rbxassetid://4483345998",
+            Time = 5
+        })
+    end
+})
+
+-- Инициализация интерфейса
+OrionLib:Init()
